@@ -1,7 +1,9 @@
 name: Release
 
-# Publishes to npm when a GitHub release is published. npm records where the
-# package was built (provenance), so nobody can publish it from a laptop.
+# Publishes to npm when a GitHub release is published, with npm's trusted
+# publishing (no token): npm records where the package was built (provenance).
+# NPM_TOKEN is only for the very first publish, before trusted publishing can
+# be set up on npmjs.com; delete the secret afterwards.
 
 on:
   release:
@@ -31,4 +33,8 @@ jobs:
       - run: npm test
       - name: The release tag matches package.json
         run: test "v$(node -p "require('./package.json').version")" = "${GITHUB_REF_NAME}"
+      - name: npm 11.5.1 or later (needed for trusted publishing)
+        run: npm install -g npm@11.6.2 && npm --version
       - run: npm publish --provenance --access public
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}

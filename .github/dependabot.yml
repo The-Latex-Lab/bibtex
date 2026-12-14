@@ -5,6 +5,14 @@ updates:
     schedule:
       interval: weekly
     open-pull-requests-limit: 5
+    groups:
+      citation-js:
+        patterns: ['@citation-js/*']
+    ignore:
+      # The citation-js packages must move together, and a 0.x minor version
+      # can change output, so those upgrades are done by hand with full tests.
+      - dependency-name: '@citation-js/*'
+        update-types: ['version-update:semver-major', 'version-update:semver-minor']
   - package-ecosystem: github-actions
     directory: /
     schedule:
