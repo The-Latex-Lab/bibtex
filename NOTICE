@@ -1,0 +1,11 @@
+@thelatexlab/bibtex
+Copyright 2026 TheLaTeXLab (https://thelatexlab.com)
+
+Licensed under the Apache License, Version 2.0 (see LICENSE).
+
+The citation styles and locales in engine/styles/ are by the Citation Style
+Language project and their named authors, under the Creative Commons
+Attribution-ShareAlike 3.0 licence. See THIRD-PARTY-NOTICES.md.
+
+"TheLaTeXLab" and its logo are not licensed by the Apache License. See
+TRADEMARKS.md.

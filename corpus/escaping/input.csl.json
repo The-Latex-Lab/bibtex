@@ -1,0 +1,131 @@
+[
+  {
+    "type": "article-journal",
+    "title": "A simple study of small numbers",
+    "author": [{"family": "Smith", "given": "John"}],
+    "container-title": "Journal of Trivial Results",
+    "issued": {"date-parts": [[2020]]},
+    "volume": "5",
+    "issue": "2",
+    "page": "12-20",
+    "DOI": "10.1234/jtr.2020.005"
+  },
+  {
+    "type": "article-journal",
+    "title": "Cats & dogs: a 100% study",
+    "author": [{"family": "Brown", "given": "Alice"}],
+    "container-title": "Animal Studies",
+    "issued": {"date-parts": [[2019]]}
+  },
+  {
+    "type": "article-journal",
+    "title": "Quantum effects in low temperatures",
+    "author": [{"family": "Müller", "given": "Klaus"}],
+    "container-title": "Zeitschrift für Physik",
+    "issued": {"date-parts": [[2019]]},
+    "volume": "100"
+  },
+  {
+    "type": "article-journal",
+    "title": "On the evolution of random graphs",
+    "author": [
+      {"family": "Erdős", "given": "Paul"},
+      {"family": "Rényi", "given": "Alfréd"}
+    ],
+    "container-title": "Publicationes Mathematicae",
+    "issued": {"date-parts": [[1959]]},
+    "volume": "6",
+    "page": "290-297"
+  },
+  {
+    "type": "article-journal",
+    "title": "Spanish noun phrases",
+    "author": [{"family": "García-López", "given": "Ana"}],
+    "container-title": "Linguistic Review",
+    "issued": {"date-parts": [[2021]]}
+  },
+  {
+    "type": "paper-conference",
+    "title": "Attention is all you need",
+    "author": [
+      {"family": "Vaswani", "given": "Ashish"},
+      {"family": "Shazeer", "given": "Noam"},
+      {"family": "Parmar", "given": "Niki"},
+      {"family": "Uszkoreit", "given": "Jakob"}
+    ],
+    "container-title": "Advances in Neural Information Processing Systems",
+    "issued": {"date-parts": [[2017]]},
+    "volume": "30"
+  },
+  {
+    "type": "article-journal",
+    "title": "Equations of state for gases and liquids",
+    "author": [
+      {"family": "Waals", "given": "Johannes Diderik", "non-dropping-particle": "van der"}
+    ],
+    "container-title": "Annalen der Physik",
+    "issued": {"date-parts": [[1873]]}
+  },
+  {
+    "type": "article-journal",
+    "title": "DNA replication in eukaryotes",
+    "author": [{"family": "Green", "given": "Rebecca"}],
+    "container-title": "Cell Biology Today",
+    "issued": {"date-parts": [[2018]]}
+  },
+  {
+    "type": "article-journal",
+    "title": "An $O(n \\log n)$ sorting algorithm",
+    "author": [{"family": "Hoare", "given": "Tony"}],
+    "container-title": "Communications of the ACM",
+    "issued": {"date-parts": [[1962]]},
+    "volume": "5"
+  },
+  {
+    "type": "article-journal",
+    "title": "“Modern” studies in art — a journey",
+    "author": [{"family": "Lee", "given": "Sara"}],
+    "container-title": "Art Quarterly",
+    "issued": {"date-parts": [[2015]]}
+  },
+  {
+    "type": "book",
+    "title": "The art of computer programming",
+    "author": [{"family": "Knuth", "given": "Donald E."}],
+    "publisher": "Addison-Wesley",
+    "publisher-place": "Reading, MA",
+    "issued": {"date-parts": [[1968]]},
+    "volume": "1",
+    "ISBN": "978-0-201-89683-1"
+  },
+  {
+    "type": "preprint",
+    "title": "BERT: pre-training of deep bidirectional transformers for language understanding",
+    "author": [
+      {"family": "Devlin", "given": "Jacob"},
+      {"family": "Chang", "given": "Ming-Wei"},
+      {"family": "Lee", "given": "Kenton"},
+      {"family": "Toutanova", "given": "Kristina"}
+    ],
+    "issued": {"date-parts": [[2018, 10]]},
+    "eprint": "1810.04805",
+    "archivePrefix": "arXiv",
+    "primaryClass": "cs.CL",
+    "URL": "https://arxiv.org/abs/1810.04805"
+  },
+  {
+    "type": "article-journal",
+    "title": "Generic study with publisher present in source",
+    "author": [{"family": "Walker", "given": "Mira"}],
+    "container-title": "Some Journal",
+    "publisher": "Springer Science and Business Media LLC",
+    "issued": {"date-parts": [[2022]]}
+  },
+  {
+    "type": "article-journal",
+    "title": "NF-κB activation and TNFα signalling",
+    "author": [{"family": "Patel", "given": "Riya"}],
+    "container-title": "Cell Signaling",
+    "issued": {"date-parts": [[2017]]}
+  }
+]

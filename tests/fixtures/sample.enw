@@ -1,0 +1,31 @@
+%0 Journal Article
+%A LeCun, Yann
+%A Bengio, Yoshua
+%A Hinton, Geoffrey
+%T Deep learning
+%J Nature
+%D 2015
+%V 521
+%N 7553
+%P 436-444
+%R 10.1038/nature14539
+%@ 0028-0836
+
+%0 Book
+%A Knuth, Donald E.
+%T The Art of Computer Programming
+%I Addison-Wesley
+%C Reading, MA
+%D 1997
+%V 1
+%@ 978-0-201-89683-1
+
+%0 Conference Paper
+%A He, Kaiming
+%A Zhang, Xiangyu
+%A Ren, Shaoqing
+%A Sun, Jian
+%T Deep Residual Learning for Image Recognition
+%B IEEE Conference on Computer Vision and Pattern Recognition
+%D 2016
+%P 770-778

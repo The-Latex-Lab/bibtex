@@ -1,0 +1,55 @@
+PMID- 26017442
+OWN - NLM
+STAT- MEDLINE
+DCOM- 20160422
+LR  - 20211029
+IS  - 1476-4687 (Electronic)
+IS  - 0028-0836 (Linking)
+VI  - 521
+IP  - 7553
+DP  - 2015 May 28
+TI  - Deep learning.
+PG  - 436-44
+LID - 10.1038/nature14539 [doi]
+AB  - Deep learning allows computational models composed of multiple processing
+      layers to learn representations of data with multiple levels of abstraction.
+FAU - LeCun, Yann
+AU  - LeCun Y
+AD  - Facebook AI Research, 770 Broadway, New York, USA.
+FAU - Bengio, Yoshua
+AU  - Bengio Y
+AD  - Universite de Montreal.
+FAU - Hinton, Geoffrey
+AU  - Hinton G
+AD  - Google.
+LA  - eng
+PT  - Journal Article
+PT  - Review
+TA  - Nature
+JT  - Nature
+JID - 0410462
+AID - nature14539 [pii]
+AID - 10.1038/nature14539 [doi]
+PST - ppublish
+SO  - Nature. 2015 May 28;521(7553):436-44. doi: 10.1038/nature14539.
+
+PMID- 32511579
+OWN - NLM
+STAT- MEDLINE
+DP  - 2020 Jun 8
+TI  - A Genomic Survey of SARS-CoV-2 Reveals Multiple Introductions into Northern
+      California without a Predominant Lineage.
+PG  - 2020.03.27.20044925
+LID - 10.1101/2020.03.27.20044925 [doi]
+FAU - Deng, Xianding
+AU  - Deng X
+FAU - Gu, Wei
+AU  - Gu W
+FAU - Chiu, Charles Y
+AU  - Chiu CY
+LA  - eng
+PT  - Preprint
+TA  - medRxiv
+JT  - medRxiv : the preprint server for health sciences
+JID - 101767986
+AID - 10.1101/2020.03.27.20044925 [doi]

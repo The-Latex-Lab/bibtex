@@ -1,0 +1,59 @@
+{
+  "name": "@thelatexlab/bibtex",
+  "version": "0.1.0",
+  "description": "DOIs, arXiv IDs, PMIDs, ISBNs and reference files to BibTeX, RIS, CSV, Excel, CSL-JSON and formatted references.",
+  "type": "module",
+  "license": "Apache-2.0",
+  "author": "TheLaTeXLab",
+  "homepage": "https://github.com/The-Latex-Lab/bibtex#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/The-Latex-Lab/bibtex.git"
+  },
+  "bugs": {
+    "url": "https://github.com/The-Latex-Lab/bibtex/issues"
+  },
+  "keywords": [
+    "bibtex",
+    "biblatex",
+    "doi",
+    "arxiv",
+    "pubmed",
+    "isbn",
+    "citation",
+    "csl",
+    "ris",
+    "apa",
+    "ieee",
+    "reference-manager"
+  ],
+  "exports": {
+    ".": "./engine/index.js",
+    "./package.json": "./package.json"
+  },
+  "main": "./engine/index.js",
+  "bin": {
+    "latexlab-bibtex": "./cli/latexlab-bibtex.mjs"
+  },
+  "files": [
+    "engine",
+    "cli",
+    "NOTICE",
+    "THIRD-PARTY-NOTICES.md",
+    "TRADEMARKS.md"
+  ],
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "test": "node tests/run_all.mjs"
+  },
+  "dependencies": {
+    "@citation-js/core": "0.7.21",
+    "@citation-js/plugin-bibtex": "0.7.21",
+    "@citation-js/plugin-csl": "0.7.22",
+    "@citation-js/plugin-ris": "0.7.21",
+    "@xmldom/xmldom": "0.9.12",
+    "exceljs": "4.4.0"
+  }
+}

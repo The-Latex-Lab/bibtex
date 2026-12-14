@@ -1,0 +1,26 @@
+TY  - JOUR
+AU  - LeCun, Yann
+AU  - Bengio, Yoshua
+AU  - Hinton, Geoffrey
+TI  - Deep learning
+T2  - Nature
+PY  - 2015
+VL  - 521
+IS  - 7553
+SP  - 436
+EP  - 444
+DO  - 10.1038/nature14539
+SN  - 0028-0836
+ER  -
+
+TY  - CPAPER
+AU  - He, Kaiming
+AU  - Zhang, Xiangyu
+AU  - Ren, Shaoqing
+AU  - Sun, Jian
+TI  - Deep Residual Learning for Image Recognition
+T2  - 2016 IEEE Conference on Computer Vision and Pattern Recognition
+PY  - 2016
+SP  - 770
+EP  - 778
+ER  -
