@@ -38,7 +38,7 @@ const COLUMNS = [
 
 export async function writeXLSX(records, options = {}) {
   const wb = new ExcelJS.Workbook();
-  wb.creator = options.creator || '@thelatexlab/bibtex';
+  wb.creator = options.creator || '@thelatexlab/bibtex-generator';
   wb.created = new Date();
 
   const ws = wb.addWorksheet(options.sheetName ?? 'References');

@@ -55,7 +55,7 @@ seen.length = 0;
 pkg.configure({ mailto: 'me@example.org' });
 await pkg.resolve({ type: 'auto', id: 'https://doi.org/10.1038/nature14539' });
 ok('configured contact address is sent', seen[0]?.url.endsWith('?mailto=me%40example.org'), seen[0]?.url);
-ok('User-Agent names the library and the contact', seen[0]?.ua === '@thelatexlab/bibtex (mailto:me@example.org)', seen[0]?.ua);
+ok('User-Agent names the library and the contact', seen[0]?.ua === '@thelatexlab/bibtex-generator (mailto:me@example.org)', seen[0]?.ua);
 
 seen.length = 0;
 await pkg.resolve({ type: 'doi', id: '10.1038/nature14539' }, { mailto: 'other@example.org' });

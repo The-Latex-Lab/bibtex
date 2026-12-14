@@ -1,6 +1,6 @@
-# @thelatexlab/bibtex
+# BibTeX generator: DOI to BibTeX, arXiv to BibTeX, PubMed and ISBN to BibTeX
 
-Turn DOIs, arXiv IDs, PubMed IDs, PMC IDs and ISBNs into BibTeX, and convert reference files between BibTeX, RIS, PubMed (.nbib), EndNote (.enw), CSV, Excel and CSL-JSON. It also formats references in APA, MLA, Chicago, Harvard, IEEE, AMA, Vancouver and Nature.
+`@thelatexlab/bibtex-generator` turns DOIs, arXiv IDs, PubMed IDs, PMC IDs and ISBNs into BibTeX (doi2bib, arxiv2bib, pmid2bib in one tool), and converts reference files between BibTeX, RIS, PubMed (.nbib), EndNote (.enw), CSV, Excel and CSL-JSON. It also formats references in APA, MLA, Chicago, Harvard, IEEE, AMA, Vancouver and Nature.
 
 It's the engine behind the free BibTeX and citation tools at [thelatexlab.com](https://thelatexlab.com/tools/), as a Node library and a command-line tool.
 
@@ -13,13 +13,13 @@ It's the engine behind the free BibTeX and citation tools at [thelatexlab.com](h
 Node 18 or later.
 
 ```bash
-npm install @thelatexlab/bibtex
+npm install @thelatexlab/bibtex-generator
 ```
 
 Or run the command-line tool without installing:
 
 ```bash
-npx @thelatexlab/bibtex 10.1038/nature14539
+npx @thelatexlab/bibtex-generator 10.1038/nature14539
 ```
 
 ## Command line
@@ -46,7 +46,7 @@ With no identifiers and no `--from`, identifiers are read from standard input, o
 ## Library
 
 ```js
-import { configure, resolve, writeBibtex, parseRIS, formatReferences } from '@thelatexlab/bibtex';
+import { configure, resolve, writeBibtex, parseRIS, formatReferences } from '@thelatexlab/bibtex-generator';
 
 configure({ mailto: 'you@example.org' });
 
@@ -84,7 +84,7 @@ Records are [CSL-JSON](https://citeproc-js.readthedocs.io/en/latest/csl-json/mar
 | Setting | What it's for | Default |
 |---|---|---|
 | `mailto` | CrossRef and DataCite ask for a contact address. Requests that include one get a faster, more reliable pool. | none: requests go without one |
-| `userAgent` | The User-Agent sent from Node. Browsers never send one. | `@thelatexlab/bibtex (mailto:<your mailto>)` when `mailto` is set |
+| `userAgent` | The User-Agent sent from Node. Browsers never send one. | `@thelatexlab/bibtex-generator (mailto:<your mailto>)` when `mailto` is set |
 | `arxivProxy` | arXiv sends no CORS headers, so a browser can't call it. Point this at a server of yours that answers `?id=<id>` and `?ids=<id>,<id>` with arXiv's Atom feed. | none: Node calls arXiv directly; browsers use DataCite's copy of the arXiv record |
 
 The Google Books backup for ISBNs takes your key per call: `resolve({ type: 'isbn', id }, { googleBooksKey })`. Without a key it uses Google's shared anonymous quota, which is often used up; Open Library is always asked first.

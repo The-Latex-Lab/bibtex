@@ -1,17 +1,17 @@
 {
-  "name": "@thelatexlab/bibtex",
+  "name": "@thelatexlab/bibtex-generator",
   "version": "0.1.0",
   "description": "DOIs, arXiv IDs, PMIDs, ISBNs and reference files to BibTeX, RIS, CSV, Excel, CSL-JSON and formatted references.",
   "type": "module",
   "license": "Apache-2.0",
   "author": "TheLaTeXLab",
-  "homepage": "https://github.com/The-Latex-Lab/bibtex#readme",
+  "homepage": "https://github.com/The-Latex-Lab/bibtex-generator#readme",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/The-Latex-Lab/bibtex.git"
+    "url": "git+https://github.com/The-Latex-Lab/bibtex-generator.git"
   },
   "bugs": {
-    "url": "https://github.com/The-Latex-Lab/bibtex/issues"
+    "url": "https://github.com/The-Latex-Lab/bibtex-generator/issues"
   },
   "keywords": [
     "bibtex",

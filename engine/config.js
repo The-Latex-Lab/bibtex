@@ -28,7 +28,7 @@ export function mailtoQuery(mailto = settings.mailto) {
 
 export function serverHeaders(headers, mailto = settings.mailto) {
   if (typeof window !== 'undefined') return headers;
-  const ua = settings.userAgent || (mailto ? `@thelatexlab/bibtex (mailto:${mailto})` : '');
+  const ua = settings.userAgent || (mailto ? `@thelatexlab/bibtex-generator (mailto:${mailto})` : '');
   if (ua) headers['User-Agent'] = ua;
   return headers;
 }

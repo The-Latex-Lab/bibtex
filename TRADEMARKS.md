@@ -6,7 +6,7 @@ The code in this repository is open source. Our name and logo are not.
 
 ## What you may do
 
-- Say your project uses or is based on `@thelatexlab/bibtex`, or link to this repo.
+- Say your project uses or is based on `@thelatexlab/bibtex-generator`, or link to this repo.
 - Keep our name in the copyright lines and the NOTICE file. Don't remove them.
 
 ## What you may not do

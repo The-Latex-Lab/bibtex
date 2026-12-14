@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// @thelatexlab/bibtex: identifiers and reference files to BibTeX, RIS, CSV,
+// @thelatexlab/bibtex-generator: identifiers and reference files to BibTeX, RIS, CSV,
 // Excel, CSL-JSON and formatted references. Node entry.
 
 export { configure } from './config.js';
