@@ -49,7 +49,7 @@
     "test": "node tests/run_all.mjs"
   },
   "dependencies": {
-    "@citation-js/core": "0.7.21",
+    "@citation-js/core": "0.9.0",
     "@citation-js/plugin-bibtex": "0.7.21",
     "@citation-js/plugin-csl": "0.7.22",
     "@citation-js/plugin-ris": "0.7.21",
