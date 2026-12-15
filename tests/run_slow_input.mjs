@@ -87,6 +87,12 @@ for (const [html, want] of [['a &#38;lt;b', 'a &lt;b'], ['&amp;amp;', '&amp;'], 
 for (const [doi, want] of [['10.1000/a(b)c).', '10.1000/a(b)c'], ['10.1000/s(96)00(1)', null], ['10.1000/x"', '10.1000/x']]) {
   check(`DOI ending ${doi}`, doiWithoutTrailingPunctuation(doi) === want, doiWithoutTrailingPunctuation(doi));
 }
+for (const part of ['<<i>i>', '<<<i>i>i>', '</<b>i>', ' <i>', '<i> ', '"<i>', '<i>,']) {
+  const started = performance.now();
+  E.formatReferences([{ ...record('T'), title: part.repeat(60000), author: [{ family: part.repeat(60000) }] }], 'apa');
+  const ms = performance.now() - started;
+  check(`400 KB of ${part}`, ms < LIMIT_MS, `${Math.round(ms)} ms`);
+}
 for (const text of ['https://a.org/xTY  - JOUR\nTY  - JOUR\n', 'TY  - JOUR\nTI  - B\nER  - \n']) {
   const r = E.parseBibtex(text);
   check('no empty record', !r.ok || r.records.every((x) => Object.keys(x).length), JSON.stringify(r));

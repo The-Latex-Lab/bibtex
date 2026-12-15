@@ -33,8 +33,11 @@ const isHeavy = (x) => typeof x === 'string' && (LONG_SPACE.test(x) || hasManyMa
 
 // Quotes become look-alikes citeproc does not pair; tags go.
 function lightText(x) {
-  const out = x.replace(LONG_SPACE_G, ' ');
-  return hasManyMarks(out) ? out.replace(MARK, (m) => (m[0] === '<' ? '' : /['‘’]/.test(m) ? 'ʼ' : '″')) : out;
+  let out = x;
+  if (hasManyMarks(out)) out = out.replace(MARK, (m) => (m[0] === '<' ? '' : /['‘’]/.test(m) ? 'ʼ' : '″'));
+  // Without its inner tag, "<<i>i>" is a new tag.
+  if (hasManyMarks(out)) out = out.replace(/</g, '');
+  return out.replace(LONG_SPACE_G, ' ');
 }
 
 const isOverlong = (n) => [n.family, n.given].some((x) => typeof x === 'string' && x.length > MAX_NAME_PART);
