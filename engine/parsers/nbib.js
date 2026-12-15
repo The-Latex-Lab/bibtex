@@ -192,7 +192,7 @@ function toCSL(f, order) {
   if (f.IP) record.issue = f.IP;
   // A medRxiv/bioRxiv preprint's PG holds its identifier (2020.03.27.20044925),
   // not a page: APA printed it as "(p. 2020.03.27.20044925)". The DOI carries it.
-  const pg = f.PG ? String(f.PG).replace(/^\s+|\s+$/g, '') : '';
+  const pg = f.PG ? String(f.PG).trim() : '';
   // PG "0" is PubMed's placeholder for an article ahead of print.
   if (pg && pg !== '0' && !(type === 'preprint' && /^\d{4}\.\d{2}\.\d{2}\.\d+$/.test(pg))) record.page = expandPageRange(pg);
 
@@ -379,6 +379,6 @@ function findDOI(v) {
 // D.", "Oryza sativa L.") is most often a letter name, so its period goes.
 const ABBREVIATION_END_RX = /(?:\bet al|\b(?:spp?|subsp|ssp|var|cv|nov|etc|Inc|Ltd|Corp|Co|Jr|Sr|vs)|(?:^|[\s(])(?:\p{L}\.)+\p{L})\.$/u;
 function stripTrailingPeriod(s) {
-  const t = String(s).replace(/\s+$/, '');
+  const t = String(s).trimEnd();
   return ABBREVIATION_END_RX.test(t) ? t : t.replace(/\.$/, '');
 }

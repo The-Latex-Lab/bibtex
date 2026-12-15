@@ -106,9 +106,38 @@ function line(tag, value) {
 const renderName = nameLastFirst;
 
 function splitPages(s) {
-  const m = String(s).match(/^(\S+?)\s*[-–—]+\s*(\S+)$/);
-  if (m) return [m[1], m[2]];
-  return [String(s), null];
+  const str = String(s);
+  return matchPageRange(str) || [str, null];
+}
+
+const isSpace = (c) => /\s/.test(c);
+const isDash = (c) => c === '-' || c === '–' || c === '—';
+
+// Same result as /^(\S+?)\s*[-–—]+\s*(\S+)$/, in linear time: the pattern
+// backtracks for minutes on a long run of dashes.
+function matchPageRange(str) {
+  const n = str.length;
+  let lastSpace = -1;
+  for (let i = n - 1; i >= 0; i--) if (isSpace(str[i])) { lastSpace = i; break; }
+  const dashEnd = new Int32Array(n + 1);
+  const spaceEnd = new Int32Array(n + 1);
+  dashEnd[n] = spaceEnd[n] = n;
+  for (let i = n - 1; i >= 0; i--) {
+    dashEnd[i] = isDash(str[i]) ? dashEnd[i + 1] : i;
+    spaceEnd[i] = isSpace(str[i]) ? spaceEnd[i + 1] : i;
+  }
+  // Shortest first part, then all the dashes, or all but one when the last
+  // dash has to start the second part ("1--" gives "1" and "-").
+  for (let i = 1; i <= n && !isSpace(str[i - 1]); i++) {
+    const dashes = spaceEnd[i];
+    const run = dashEnd[dashes] - dashes;
+    if (!run) continue;
+    for (const k of run > 1 ? [run, run - 1] : [run]) {
+      const second = spaceEnd[dashes + k];
+      if (second < n && second > lastSpace) return [str.slice(0, i), str.slice(second)];
+    }
+  }
+  return null;
 }
 
 function collapse(s) {

@@ -44,7 +44,25 @@ function isOtherLanguage(name) {
 // ("Newsletter (Infant Feeding Action Coalition)", "DNA (Mary Ann Liebert,
 // Inc.)"), where it is part of what identifies the journal, and every other
 // bracket (a country, an acronym, "Conference").
-const QUALIFIER_RX = /\s*\(([^()]*(?:\([^()]*\)[^()]*)*)\)\s*$/;
+// A bracketed part at the very end, at most one bracket deep inside; same as
+// /\s*\(([^()]*(?:\([^()]*\)[^()]*)*)\)\s*$/ but linear.
+function trailingQualifier(s) {
+  let end = s.length;
+  while (end > 0 && /\s/.test(s[end - 1])) end--;
+  if (s[end - 1] !== ')') return null;
+  let depth = 0;
+  for (let i = end - 1; i >= 0; i--) {
+    if (s[i] === ')') { if (++depth > 2) return null; }
+    else if (s[i] === '(' && --depth === 0) return { index: i, inner: s.slice(i + 1, end - 1) };
+  }
+  return null;
+}
+
+function trimEndPunct(s) {
+  let end = s.length;
+  while (end > 0 && /[\s.:;,]/.test(s[end - 1])) end--;
+  return s.slice(0, end);
+}
 const BODY_RX = /\b(?:Society|Association|Institut\w*|Universit\w*|College|Council|Department|Ministry|Academ\w*|Hospital|Center|Centre|Foundation|Board|Commission|Agency|Organi[sz]ation|Federation|Union|League|Bureau|Service|Office|Committee|Program\w*|Project|Group|Network|Press|Publish\w*|Corporation|Inc|Ltd|School|Faculty|Clinic|Laborator\w*|Museum|Library|Section)\b/i;
 const EDITION_RX = /^(?:Print|Online|[\w .-]*\bed\.)$/i;
 
@@ -68,12 +86,12 @@ function namesEditionOrVariant(q) {
 export function stripCatalogueQualifier(name) {
   if (name == null) return name;
   const s = String(name);
-  const m = QUALIFIER_RX.exec(s);
+  const m = trailingQualifier(s);
   if (!m) return s;
-  const q = m[1].trim();
+  const q = m.inner.trim();
   if (BODY_RX.test(q) || namesEditionOrVariant(q)) return s;
   if (!/\b(?:1[6-9]\d\d|20\d\d)\b/.test(q) && !q.includes(',') && !EDITION_RX.test(q)) return s;
-  const out = s.slice(0, m.index).replace(/[\s.:;,]+$/, '');
+  const out = trimEndPunct(s.slice(0, m.index));
   return out || s;
 }
 

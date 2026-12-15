@@ -124,7 +124,9 @@ const UNKNOWN_CMD_RX = /\\([A-Za-z]+)(?=\s*\{[^}])/g;
 // "H<sub>2O</sub>", in every output, BibTeX included).
 // A span never runs into the next field or entry: a lone "$85" in one
 // field must not pair with a "$" further on.
-const MATH_SPAN_RX = /(?<!\\)\$((?:[^$\\@\n]|\\[\s\S]|\n(?!\s*[A-Za-z][\w-]*\s*=))+)\$/g;
+// The lookahead stops at the next line break (that one checks itself), so
+// a long run of blank lines is read once, not once per line.
+const MATH_SPAN_RX = /(?<!\\)\$((?:[^$\\@\n]|\\[\s\S]|\n(?![^\S\n]*[A-Za-z][\w-]*\s*=))+)\$/g;
 function fixMath(body) {
   if (body.length > 300 || /[}"]\s*,\s*[A-Za-z][\w-]*\s*=/.test(body)) return body;
   return body

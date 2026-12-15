@@ -1,6 +1,6 @@
 {
   "name": "@thelatexlab/bibtex-generator",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "DOIs, arXiv IDs, PMIDs, ISBNs and reference files to BibTeX, RIS, CSV, Excel, CSL-JSON and formatted references.",
   "type": "module",
   "license": "Apache-2.0",

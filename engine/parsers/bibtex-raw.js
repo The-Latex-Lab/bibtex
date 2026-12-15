@@ -113,7 +113,7 @@ export function protectedGroups(value) {
       if (depth === 0 && start !== -1) {
         const inner = s.slice(start + 1, i);
         // A command's argument (\textit{...}, \url{...}) is not protection.
-        const isArgument = /\\[A-Za-z]+\*?\s*(\[[^\]]*\])?\s*$/.test(s.slice(0, start));
+        const isArgument = /\\[A-Za-z]+\*?\s*(\[[^\]]*\])?\s*$/.test(s.slice(Math.max(0, start - 500), start));
         if (!isArgument && !inner.startsWith('\\') && /^[^\\{}$]+$/.test(inner) && /\p{L}/u.test(inner)) out.push(inner);
         start = -1;
       }

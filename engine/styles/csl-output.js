@@ -69,6 +69,8 @@ function separateCslLabel(html) {
   );
 }
 
+const NAMED_ENTITIES = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", nbsp: ' ' };
+
 /**
  * Plain-text form of citeproc HTML, for the clipboard and downloads.
  *
@@ -79,14 +81,12 @@ function separateCslLabel(html) {
 export function htmlToText(html) {
   return String(html ?? '')
     .replace(/<[^>]+>/g, '')
-    .replace(/&#(\d+);/g, (_, d) => String.fromCharCode(Number(d)))
-    .replace(/&#x([0-9a-f]+);/gi, (_, h) => String.fromCharCode(parseInt(h, 16)))
-    .replace(/&amp;/g, '&')
-    .replace(/&lt;/g, '<')
-    .replace(/&gt;/g, '>')
-    .replace(/&quot;/g, '"')
-    .replace(/&#39;|&apos;/g, "'")
-    .replace(/&nbsp;/g, ' ')
+    // One pass, so "&amp;lt;" stays the text "&lt;".
+    .replace(/&(?:#(\d+)|#x([0-9a-f]+)|(amp|lt|gt|quot|apos|nbsp));/gi, (whole, d, h, name) => {
+      if (d) return String.fromCharCode(Number(d));
+      if (h) return String.fromCharCode(parseInt(h, 16));
+      return NAMED_ENTITIES[name] ?? whole;
+    })
     .trim();
 }
 

@@ -11,7 +11,8 @@ const SUITES = [
   'run_reflist.mjs',
   'run_url_unwrap.mjs',
   'run_xlsx.mjs',
-  'run_package.mjs'
+  'run_package.mjs',
+  'run_slow_input.mjs'
 ];
 
 let failed = 0;

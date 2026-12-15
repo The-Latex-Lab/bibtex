@@ -25,9 +25,20 @@ async function xmlParser() {
 
 // arXiv's own DOIs (10.48550/arXiv.<id>) are registered with DataCite, so
 // CrossRef never has them: they are looked up on arXiv.
-const ARXIV_DOI_RX = /^(?:https?:\/\/(?:dx\.)?doi\.org\/|doi:\s*)?10\.48550\/arxiv\.(\S+?)[.,;)]*$/i;
+const ARXIV_DOI_PREFIX = /^(?:https?:\/\/(?:dx\.)?doi\.org\/|doi:\s*)?10\.48550\/arxiv\./i;
+
+// The id after the prefix, less trailing ".,;)": same as
+// /^...arxiv\.(\S+?)[.,;)]*$/i without its quadratic backtracking.
+function arxivIdFromDoi(s) {
+  const m = ARXIV_DOI_PREFIX.exec(s);
+  const rest = m ? s.slice(m[0].length) : '';
+  if (!rest || /\s/.test(rest)) return null;
+  let end = rest.length;
+  while (end > 1 && '.,;)'.includes(rest[end - 1])) end--;
+  return rest.slice(0, end);
+}
 // "PMID: 123" / "PMID 123": the label makes the number unambiguous.
-const PMID_LABEL_RX = /^pmid\s*:?\s*(\d{1,9})$/i;
+const PMID_LABEL_RX = /^pmid\s*(?::\s*)?(\d{1,9})$/i;
 
 const SOURCE_LABEL = {
   doi: 'crossref',
@@ -101,8 +112,8 @@ export async function resolveRequest({ type, id }, opts = {}) {
   let resolvedType = type;
   let value = id;
   const auto = !type || type === 'auto' || type === 'url';
-  const arxivDoi = (auto || type === 'doi') ? ARXIV_DOI_RX.exec(String(id ?? '').trim()) : null;
-  const arxivFromDoi = arxivDoi ? parseArxivId(arxivDoi[1]) : null;
+  const arxivDoi = (auto || type === 'doi') ? arxivIdFromDoi(String(id ?? '').trim()) : null;
+  const arxivFromDoi = arxivDoi ? parseArxivId(arxivDoi) : null;
   const pmidLabel = auto ? PMID_LABEL_RX.exec(String(id ?? '').trim()) : null;
 
   if (arxivFromDoi?.ok) {

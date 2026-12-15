@@ -7,6 +7,8 @@
 // in-text, HTML). The WordPress plugin and the Docs add-on render with their
 // own citeproc; they need the same rules in their own releases.
 
+import { lightFields, CITEPROC_COMMAND, NOT_PRINTED_TEXT } from './heavy-text.js';
+
 // Styles that print an article number where the page range goes ("116(6):
 // 061102"). APA, IEEE, MLA and Chicago read CSL `number` and label it
 // themselves ("Article 061102", "Art. no. 061102").
@@ -20,6 +22,9 @@ const ARTICLE_NUMBER_AS_PAGE = new Set(['vancouver', 'ama', 'harvard', 'nature']
 export function prepareForStyle(record, style) {
   let rec = record;
   const copy = () => { if (rec === record) rec = { ...record }; return rec; };
+
+  const light = lightFields(rec);
+  if (light) Object.assign(copy(), light);
 
   // citeproc reads these as text and throws on anything else, failing the
   // whole list: a value from any source is made text first.
@@ -164,6 +169,12 @@ export function prepareForStyle(record, style) {
     const short = chicagoShortTitle(String(rec.title));
     if (short && short !== rec.title) copy()['title-short'] = short;
   }
+  // citeproc reads a leading "!word" as a command and takes exponential time
+  // on one with commas. Inside this mark it is plain text; the mark is not printed.
+  for (const [k, v] of Object.entries(rec)) {
+    if (typeof v === 'string' && !NOT_PRINTED_TEXT.has(k) && CITEPROC_COMMAND.test(v)) copy()[k] = v.replace('!', '<span class="nocase">!</span>');
+  }
+
   return rec;
 }
 
@@ -182,7 +193,7 @@ export function chicagoShortTitle(title) {
     while (head.length > 1 && SMALL_WORDS.has(head[head.length - 1].toLowerCase().replace(/<[^>]+>/g, ''))) head.pop();
     t = head.join(' ');
   }
-  t = t.replace(TRAILING_PUNCT, '');
+  t = stripTrailingPunct(t);
   return t && balancedMarkup(t) ? t : title;
 }
 
@@ -203,28 +214,52 @@ const SMALL_WORDS = new Set(['a', 'an', 'the', 'and', 'or', 'of', 'in', 'on', 'f
 // break (comma, semicolon, dash, bracket) when 2 to 6 words come before
 // it, else to its first four words without trailing small words. Markup
 // stays intact.
-const TRAILING_PUNCT = /[\s,;:.–—-]+$/;
+const TRAILING_PUNCT_CHARS = new Set([',', ';', ':', '.', '–', '—', '-']);
+
+// Linear forms of .replace(/[\s,;:.–—-]+$/, ''), .search(/:+\s/) and
+// /<[a-z]+[^>]*>[^<]*$/i.test(): those patterns are quadratic on long runs.
+function stripTrailingPunct(s) {
+  let end = s.length;
+  while (end > 0 && (TRAILING_PUNCT_CHARS.has(s[end - 1]) || /\s/.test(s[end - 1]))) end--;
+  return s.slice(0, end);
+}
+
+function colonBreak(s) {
+  const m = /:\s/.exec(s);
+  if (!m) return -1;
+  let i = m.index;
+  while (i > 0 && s[i - 1] === ':') i--;
+  return i;
+}
+
+function endsInsideTag(s) {
+  const last = s.lastIndexOf('<');
+  if (last < 0 || s.indexOf('>', last) < 0) return false;
+  const prevClose = s.lastIndexOf('>', last);
+  for (let p = last; p > prevClose; p--) if (s[p] === '<' && /[a-z]/i.test(s[p + 1] ?? '')) return true;
+  return false;
+}
 
 export function mlaShortTitle(title) {
-  const colon = title.search(/:+\s/);
-  if (colon > 0) return title.slice(0, colon).replace(TRAILING_PUNCT, '');
+  const colon = colonBreak(title);
+  if (colon > 0) return stripTrailingPunct(title.slice(0, colon));
   const words = title.split(/\s+/);
   if (words.length <= 6) return title;
   const brk = title.search(/[,;]\s|\s[–—]\s|\s[([]/);
   if (brk > 0) {
-    const phrase = title.slice(0, brk).replace(TRAILING_PUNCT, '');
+    const phrase = stripTrailingPunct(title.slice(0, brk));
     const n = phrase.split(/\s+/).length;
     if (n >= 2 && n <= 6 && balancedMarkup(phrase)) return phrase;
   }
   const head = words.slice(0, 4);
   while (head.length > 1 && SMALL_WORDS.has(head[head.length - 1].toLowerCase().replace(/<[^>]+>/g, ''))) head.pop();
-  const out = head.join(' ').replace(TRAILING_PUNCT, '');
+  const out = stripTrailingPunct(head.join(' '));
   // Never cut inside markup: fall back to the whole title.
   return balancedMarkup(out) ? out : title;
 }
 
 function balancedMarkup(s) {
-  return (s.match(/</g) || []).length === (s.match(/>/g) || []).length && !/<[a-z]+[^>]*>[^<]*$/i.test(s);
+  return (s.match(/</g) || []).length === (s.match(/>/g) || []).length && !endsInsideTag(s);
 }
 
 // The locale a style is written for. Cite Them Right is a UK guide:

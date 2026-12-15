@@ -47,7 +47,39 @@ export function decodeEntities(s) {
 // ---------------------------------------------------------------------------
 // Tokenizing (a tolerant tag/text scanner: titles are fragments, not XML)
 
-const TAG_RX = /<(\/?)([A-Za-z][\w:.-]*)((?:\s+[^<>]*?)?)\s*(\/?)>/g;
+const TAG_HEAD = /<(\/?)([A-Za-z][\w:.-]*)/g;
+const isSpace = (c) => /\s/.test(c);
+
+// Same tags, in order, as /<(\/?)([A-Za-z][\w:.-]*)((?:\s+[^<>]*?)?)\s*(\/?)>/g
+// read with exec, in linear time: that pattern takes seconds on "<a" and
+// a few thousand spaces.
+function scanTags(s) {
+  const tags = [];
+  TAG_HEAD.lastIndex = 0;
+  let m;
+  while ((m = TAG_HEAD.exec(s))) {
+    const from = m.index + m[0].length;
+    let end = from;
+    while (end < s.length && s[end] !== '<' && s[end] !== '>') end++;
+    const inner = s.slice(from, end);
+    let attrs, slash;
+    if (s[end] !== '>') attrs = null;
+    else if (inner === '' || inner === '/') { attrs = ''; slash = inner; }
+    else if (isSpace(inner[0])) {
+      let lead = 0;
+      while (lead < inner.length && isSpace(inner[lead])) lead++;
+      let k = inner.length;
+      slash = '';
+      if (k > lead && inner[k - 1] === '/') { slash = '/'; k--; }
+      while (k > lead && isSpace(inner[k - 1])) k--;
+      attrs = inner.slice(0, k);
+    } else attrs = null;
+    if (attrs == null) { TAG_HEAD.lastIndex = m.index + 1; continue; }
+    tags.push({ index: m.index, end: end + 1, slash: m[1], name: m[2], attrs, selfClosing: slash });
+    TAG_HEAD.lastIndex = end + 1;
+  }
+  return tags;
+}
 
 // Canonical text can hold a literal "<" (decoded from &lt;), so when
 // re-reading it only the CSL subset counts as markup.
@@ -56,17 +88,15 @@ const CANONICAL_TAGS = new Set(['i', 'b', 'sup', 'sub', 'span']);
 function tokenize(s, canonicalOnly = false) {
   const tokens = [];
   let last = 0;
-  TAG_RX.lastIndex = 0;
-  let m;
-  while ((m = TAG_RX.exec(s))) {
-    if (canonicalOnly && !CANONICAL_TAGS.has(m[2].toLowerCase())) continue;
-    if (m.index > last) tokens.push({ kind: 'text', value: s.slice(last, m.index) });
+  for (const t of scanTags(s)) {
+    if (canonicalOnly && !CANONICAL_TAGS.has(t.name.toLowerCase())) continue;
+    if (t.index > last) tokens.push({ kind: 'text', value: s.slice(last, t.index) });
     tokens.push({
-      kind: m[1] ? 'close' : m[4] ? 'empty' : 'open',
-      name: m[2].toLowerCase().replace(/^[\w.-]+:/, ''), // drop mml:, jats: ...
-      attrs: m[3] || '',
+      kind: t.slash ? 'close' : t.selfClosing ? 'empty' : 'open',
+      name: t.name.toLowerCase().replace(/^[\w.-]+:/, ''), // drop mml:, jats: ...
+      attrs: t.attrs,
     });
-    last = TAG_RX.lastIndex;
+    last = t.end;
   }
   if (last < s.length) tokens.push({ kind: 'text', value: s.slice(last) });
   return tokens;

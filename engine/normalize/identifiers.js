@@ -136,15 +136,17 @@ export function parseISBN(input) {
  * real DOI that ends in punctuation still wins.
  */
 export function doiWithoutTrailingPunctuation(doi) {
-  let s = String(doi ?? '');
-  const before = s;
-  for (;;) {
-    const last = s.slice(-1);
-    if (/[.,;:'"\]}>]/.test(last)) { s = s.slice(0, -1); continue; }
+  const before = String(doi ?? '');
+  const open = before.split('(').length;
+  let close = before.split(')').length;
+  let end = before.length;
+  for (; end > 0; end--) {
+    const last = before[end - 1];
     // A closing parenthesis is part of the DOI when it closes one inside it.
-    if (last === ')' && (s.match(/\(/g) || []).length < (s.match(/\)/g) || []).length) { s = s.slice(0, -1); continue; }
-    break;
+    if (last === ')' && open < close) close--;
+    else if (!/[.,;:'"\]}>]/.test(last)) break;
   }
+  const s = before.slice(0, end);
   return s !== before && DOI_RX.test(s) ? s : null;
 }
 

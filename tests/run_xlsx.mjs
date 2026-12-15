@@ -4,7 +4,7 @@
 //
 // Run:  node tests/run_xlsx.mjs
 
-import { readFile, writeFile } from 'node:fs/promises';
+import { mkdtemp, readFile, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
@@ -22,7 +22,7 @@ if (!parsed.ok) {
 }
 
 const buf = await writeXLSX(parsed.records);
-const outPath = join(tmpdir(), 'bibtex-out.xlsx');
+const outPath = join(await mkdtemp(join(tmpdir(), 'bibtex-xlsx-')), 'bibtex-out.xlsx');
 await writeFile(outPath, buf);
 console.log(`Wrote ${buf.byteLength} bytes -> ${outPath}`);
 

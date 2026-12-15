@@ -10,13 +10,44 @@
 // We import the plugins for side-effect registration. They self-attach
 // to the `Cite` plugin registry.
 
-import { Cite } from '@citation-js/core';
+import { Cite, plugins } from '@citation-js/core';
 import '@citation-js/plugin-bibtex';
 import '@citation-js/plugin-ris';
 import { splitBibEntries, rawField, protectedGroups } from './bibtex-raw.js';
 import { splitRisEntries, completeFromTags, isEmptyRecord } from './ris-raw.js';
 import { fixLogoMacros, normalizeSourceMarkup, decodeEntities } from '../normalize/richtext.js';
 import { decodeLatexText, fixDotlessAccents } from './latex-text.js';
+
+// Citation.js finds out what a text is with patterns that take quadratic time
+// on "@a{b," repeated, and exponential on its Bib.TXT format, which we do not
+// read, and it runs them even when it is told the type. So the type is found
+// here, with the same answers, and only its reader for that type is called.
+const MAX_LOOSE_JSON = 100000;
+const ENTRY_HEAD_RX = /@\s{0,5}[A-Za-z]{1,13}\s{0,5}\{\s{0,5}[^@{}"=,\\\s]{0,100}\s{0,5},/;
+function textType(text) {
+  if (/^\s*(?:\{[\S\s]*\}|\[[\S\s]*\])\s*$/.test(text)) return '@else/json';
+  const head = ENTRY_HEAD_RX.exec(text);
+  if (head && text.lastIndexOf('}') >= head.index + head[0].length) return '@biblatex/text';
+  if (/^TY {2}- /m.test(text)) return '@ris/file';
+  return null;
+}
+
+function isJson(text) {
+  try { JSON.parse(text); return true; } catch { return false; }
+}
+
+const isObject = (x) => x != null && typeof x === 'object' && !Array.isArray(x);
+
+function readWithCitationJs(text) {
+  const type = textType(text);
+  let data = null;
+  // JSON that is not strict ({title: 'x'}) is read by patterns, in quadratic time.
+  if (type && (type !== '@else/json' || text.length <= MAX_LOOSE_JSON || isJson(text))) data = plugins.input.data(text, type);
+  if (!data || (type === '@else/json' && ![].concat(data).every(isObject))) {
+    throw new TypeError('This format is not supported or recognized');
+  }
+  return new Cite(data);
+}
 
 const INTERNAL_FIELDS = ['_graph'];
 
@@ -66,7 +97,7 @@ export function parseBibtex(input) {
   let errors = [];
   let repairedText = '';
   try {
-    records = new Cite(text).data.map(cleanRecord);
+    records = readWithCitationJs(text).data.map(cleanRecord).filter((r) => Object.keys(r).length);
   } catch (e) {
     // One broken entry used to fail the whole file. Parse entry by
     // entry instead: good entries convert, each bad one is reported with
@@ -127,6 +158,18 @@ function safeMacroNames(text) {
 const NAME_FIELDS_RX = /(\b(?:author|editor|translator|bookauthor|editor[abc]|holder|commentator|annotator|introduction|foreword|afterword)\s*=\s*)(\{(?:[^{}]|\{(?:[^{}]|\{[^{}]*\})*\})*\}|"[^"]*")/gi;
 const HYPHENATED_GIVEN_RX = /^\p{Lu}[^\s{}\\]*-\p{Ll}/u;
 
+// Same as .replace(/(?:\s+and)+$/, ''), which is quadratic on long runs.
+function trimEndAnds(s) {
+  let end = s.length;
+  for (;;) {
+    if (!s.endsWith('and', end)) return s.slice(0, end);
+    let k = end - 3;
+    while (k > 0 && /\s/.test(s[k - 1])) k--;
+    if (k === end - 3) return s.slice(0, end);
+    end = k;
+  }
+}
+
 function tidyNameFields(text) {
   if (!/-\p{Ll}|\s[}"]|~|\s\d{4}\b/u.test(text)) return text;
   return text.replace(NAME_FIELDS_RX, (m, head, value) => {
@@ -152,7 +195,7 @@ function tidyNameFields(text) {
     flush();
     // "and" at either end separates a name that is not there (CrossRef: "
     // and Kotrechko, S."); without its space it would join the next name.
-    const names = splitTopLevelAnd(out.trim().replace(/^(?:and\s+)+|(?:\s+and)+$/g, '')).map(tidyOneName);
+    const names = splitTopLevelAnd(trimEndAnds(out.trim().replace(/^(?:and\s+)+/, ''))).map(tidyOneName);
     return head + open + names.join(' and ') + value.slice(-1);
   });
 }
@@ -167,8 +210,11 @@ function splitTopLevelAnd(s) {
     if (s[i] === '{') depth++;
     else if (s[i] === '}') depth--;
     else if (depth === 0 && /\s/.test(s[i])) {
-      const m = /^\s+and\s+/i.exec(s.slice(i));
-      if (m) { out.push(s.slice(from, i)); i += m[0].length - 1; from = i + 1; }
+      let end = i + 1;
+      while (end < s.length && /\s/.test(s[end])) end++;
+      const m = /^and\s+/i.exec(s.slice(end));
+      if (m) { out.push(s.slice(from, i)); i = end + m[0].length - 1; from = i + 1; }
+      else i = end - 1;
     }
   }
   out.push(s.slice(from));
@@ -341,7 +387,7 @@ function parenEntriesToBraces(text) {
 }
 
 function readable(blockText) {
-  try { new Cite(blockText + '\n@misc{tllprobe, title = {x}}'); return true; } catch { return false; }
+  try { readWithCitationJs(blockText + '\n@misc{tllprobe, title = {x}}'); return true; } catch { return false; }
 }
 
 function parseBibtexByEntry(text, wholeFileError) {
@@ -360,12 +406,12 @@ function parseBibtexByEntry(text, wholeFileError) {
       continue;
     }
     try {
-      records.push(...new Cite(shared + '\n' + b.text).data.map(cleanRecord));
+      records.push(...readWithCitationJs(shared + '\n' + b.text).data.map(cleanRecord));
     } catch (e) {
       const mended = mendEntry(b.text, records.length + errors.length);
       if (mended) {
         try {
-          records.push(...new Cite(shared + '\n' + mended).data.map(cleanRecord));
+          records.push(...readWithCitationJs(shared + '\n' + mended).data.map(cleanRecord));
           repaired.push(mended);
           continue;
         } catch { /* report the first error below */ }
@@ -476,6 +522,9 @@ function cleanImportedText(rec) {
 // .bib round trip and case-changing styles.
 const TITLE_FIELDS = [['title', 'title'], ['container-title', 'booktitle'], ['collection-title', 'series']];
 
+// Each group is looked up in the whole title; no real title has this many.
+const MAX_GROUPS = 200;
+
 function restoreTitleMarkup(records, text) {
   const byKey = new Map();
   if (/\{[^{}\\]*\p{L}[^{}\\]*\}/u.test(text) || /eprint/i.test(text)) {
@@ -488,7 +537,7 @@ function restoreTitleMarkup(records, text) {
       if (typeof rec[cslField] !== 'string') continue;
       let value = fixLogoMacros(rec[cslField]);
       if (block) {
-        for (const group of protectedGroups(rawField(block.text, bibField))) {
+        for (const group of protectedGroups(rawField(block.text, bibField)).slice(0, MAX_GROUPS)) {
           value = protectOnce(value, group);
         }
       }
@@ -547,7 +596,7 @@ export function parseRIS(text) {
   if (!blocks.length) {
     // No "TY  -" line at all: not RIS. Let Citation.js say what it is.
     try {
-      const records = new Cite(text).data.map(cleanRecord).filter((r) => !isEmptyRecord(r));
+      const records = readWithCitationJs(text).data.map(cleanRecord).filter((r) => !isEmptyRecord(r));
       return records.length ? { ok: true, records } : { ok: false, error: 'no-entries' };
     } catch (e) {
       return { ok: false, error: 'parse-error', message: e.message };
@@ -558,7 +607,7 @@ export function parseRIS(text) {
   for (const b of blocks) {
     const label = `Line ${b.line}`;
     try {
-      const recs = new Cite(b.text).data.map(cleanRecord).map((r) => cleanImportedText(completeFromTags(r, b.tags)));
+      const recs = readWithCitationJs(b.text).data.map(cleanRecord).map((r) => cleanImportedText(completeFromTags(r, b.tags)));
       const good = recs.filter((r) => !isEmptyRecord(r));
       if (!good.length) {
         errors.push({ line: b.line, key: null, label, kind: 'no-title-author-id', message: 'this entry has no title, author or identifier, so it was skipped' });
